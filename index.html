@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DIY Algeria Smart Home</title>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+.header{
+    text-align:center;
+    padding:20px;
+}
+
+.header h1{
+    margin:0;
+    font-size:32px;
+}
+
+.header p{
+    color:#94a3b8;
+}
+
+.card{
+    background:#1e293b;
+    margin:15px;
+    padding:20px;
+    border-radius:20px;
+}
+
+.status{
+    text-align:center;
+    font-size:22px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.btn{
+    height:100px;
+    border:none;
+    border-radius:20px;
+    color:white;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.on{
+    background:#16a34a;
+}
+
+.off{
+    background:#dc2626;
+}
+
+.cool{
+    background:#0284c7;
+}
+
+.swing{
+    background:#ea580c;
+}
+
+.temp{
+    text-align:center;
+    margin-top:20px;
+}
+
+.temp-value{
+    font-size:60px;
+    font-weight:bold;
+}
+
+.temp-buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:15px;
+}
+
+.temp-buttons button{
+    width:70px;
+    height:70px;
+    border:none;
+    border-radius:50%;
+    font-size:35px;
+    background:#334155;
+    color:white;
+}
+
+.footer{
+    text-align:center;
+    margin:20px;
+    color:#94a3b8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🏠 DIY Algeria Smart Home</h1>
+    <p>ESP32 MQTT Air Conditioner Control</p>
+</div>
+
+<div class="card">
+    <div class="status" id="status">
+        🔴 Disconnected
+    </div>
+</div>
+
+<div class="card">
+
+    <div class="grid">
+
+        <button class="btn on"
+        onclick="sendCommand('ON')">
+        🟢 ON
+        </button>
+
+        <button class="btn off"
+        onclick="sendCommand('OFF')">
+        🔴 OFF
+        </button>
+
+        <button class="btn cool"
+        onclick="sendCommand('COOL26')">
+        ❄ COOL
+        </button>
+
+        <button class="btn swing"
+        onclick="sendCommand('SWING')">
+        🔄 SWING
+        </button>
+
+    </div>
+
+    <div class="temp">
+
+        <div class="temp-value" id="temp">
+            26°
+        </div>
+
+        <div class="temp-buttons">
+
+            <button onclick="tempDown()">-</button>
+
+            <button onclick="tempUp()">+</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    DIY Algeria Smart Home
+</div>
+
+<script>
+
+let temperature = 26;
+
+const client = mqtt.connect(
+'wss://86a717edfb4743ec807b0f1773bc4249.s1.eu.hivemq.cloud:8884/mqtt',
+{
+    username:'espac-2026',
+    password:'Espac@+25'
+}
+);
+
+client.on('connect', function(){
+
+    document.getElementById('status').innerHTML =
+    '🟢 Connected';
+
+    client.subscribe('home/ac/status');
+
+});
+
+client.on('message', function(topic,message){
+
+    document.getElementById('status').innerHTML =
+    '📶 ' + message.toString();
+
+});
+
+function sendCommand(cmd){
+
+    client.publish(
+    'home/ac/power',
+    cmd
+    );
+
+}
+
+function tempUp(){
+
+    temperature++;
+
+    document.getElementById('temp').innerHTML =
+    temperature + '°';
+
+    client.publish(
+    'home/ac/power',
+    'TEMP_' + temperature
+    );
+
+}
+
+function tempDown(){
+
+    temperature--;
+
+    document.getElementById('temp').innerHTML =
+    temperature + '°';
+
+    client.publish(
+    'home/ac/power',
+    'TEMP_' + temperature
+    );
+
+}
+
+</script>
+
+</body>
+</html>
